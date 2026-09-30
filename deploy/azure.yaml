@@ -1,0 +1,5 @@
+name: foundry-enterprise-agents
+services:
+  agent:
+    project: .
+    host: azure.ai.agent
