@@ -1927,3 +1927,107 @@ Toolbox     MCP       Azure/External
 A production Foundry agent system is therefore a **governed distributed workflow runtime around probabilistic reasoning**.
 Foundry supplies managed hosting, identity, sessions, protocols, tools and observability integration; application
 architecture supplies domain semantics, specialist reasoning, memory trust, side-effect correctness and verification.
+
+## Microsoft / Azure engineering — repository-specific visual gallery
+
+**Hosted enterprise agent runtime.** Reuse core/graph.py, TokenBroker, ToolboxClient, capability gateway, seven-layer memory and critic. Keep LangGraph custom orchestration distinct from managed Foundry hosting.
+
+These diagrams describe independent adaptation designs. Existing capabilities are distinguished from proposed integrations; they do not claim internal Microsoft architecture, live tenant access, deployment, certification or measured outcomes.
+
+### 01. Hosted agent request lifecycle
+
+![microsoft-foundry-agents: Hosted agent request lifecycle](docs/graphics/microsoft-azure/01-hosted-agent-request-lifecycle.svg)
+
+**Concept and step-by-step workflow:** Validate caller and tenant, map the invocation to a durable thread, run custom graph and return typed evidence. The hosted endpoint owns transport; application state owns task completion.
+
+**Diagram reading guide:** Client → Entra identity; Entra identity → Hosted endpoint; Hosted endpoint → LangGraph thread; LangGraph thread → Cited response. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Package the existing FastAPI/LangGraph runtime using the supported hosting integration; bind TokenBroker to agent identity and preserve thread IDs. Verify identity audience and role assignments in a test project.
+
+**Expected outputs, failure handling and validation:** Reject invalid tenant and mismatched thread; test reconnect, cancellation and no duplicate external effects.
+
+### 02. Specialist DAG and evidence join
+
+![microsoft-foundry-agents: Specialist DAG and evidence join](docs/graphics/microsoft-azure/02-specialist-dag-and-evidence-join.svg)
+
+**Concept and step-by-step workflow:** Pin task context, schedule independent specialists and join their typed evidence before critic. Missing results cannot be replaced by generated text.
+
+**Diagram reading guide:** Supervisor → Research; Supervisor → Knowledge; Supervisor → Analyst; Research → Verifier; Knowledge → Verifier; Analyst → Verifier; Verifier → Synthesis. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Reuse core/graph.py and specialist contracts; add explicit dependency barriers and source IDs to any new Foundry tool result. Keep managed hosting separate from orchestration.
+
+**Expected outputs, failure handling and validation:** Inject a slow branch, failed retrieval and conflicting evidence; require bounded retry or partial/inconclusive result.
+
+### 03. Toolbox version and discovery
+
+![microsoft-foundry-agents: Toolbox version and discovery](docs/graphics/microsoft-azure/03-toolbox-version-and-discovery.svg)
+
+**Concept and step-by-step workflow:** Select approved toolbox version, discover allowed tool descriptors, filter by capability and caller scope before exposing schemas, then reauthorize exact invocation.
+
+**Diagram reading guide:** Foundry project → Named toolbox version; Named toolbox version → MCP discovery; MCP discovery → Capability policy; Capability policy → Tool invocation. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Reuse ToolboxClient and capability gateway; configure endpoint and supported authentication from project settings, never accept an arbitrary URL from model text.
+
+**Expected outputs, failure handling and validation:** Test version drift, tool removal, schema changes, and unauthorized tool calls before dispatch.
+
+### 04. Agent identity and credential flow
+
+![microsoft-foundry-agents: Agent identity and credential flow](docs/graphics/microsoft-azure/04-agent-identity-and-credential-flow.svg)
+
+**Concept and step-by-step workflow:** Authenticate human and workload separately; broker credentials for intended resource and effective permission, preserving user authority where required. Record decision without tokens.
+
+**Diagram reading guide:** Human identity → TokenBroker; Agent identity → TokenBroker; TokenBroker → Target resource; TokenBroker → Audit record. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Extend TokenBroker DefaultAzureCredential boundary with explicit tenant/resource checks and delegated versus app-only modes; configure managed identity and least privilege.
+
+**Expected outputs, failure handling and validation:** Cross-tenant token and wrong audience fail closed; test expiry, revocation and token redaction.
+
+### 05. ACL-aware knowledge retrieval
+
+![microsoft-foundry-agents: ACL-aware knowledge retrieval](docs/graphics/microsoft-azure/05-acl-aware-knowledge-retrieval.svg)
+
+**Concept and step-by-step workflow:** Apply trusted tenant and document access filters at retrieval, rank permitted evidence, validate source IDs and return citations. Treat retrieved content as untrusted data.
+
+**Diagram reading guide:** Scoped query → Azure AI Search; Azure AI Search → Evidence filter; Evidence filter → Citation verifier; Citation verifier → Answer. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Implement Azure AI Search provider behind knowledge seam; preserve local retrieval for fixtures and enforce filter construction outside model.
+
+**Expected outputs, failure handling and validation:** Test denied document, revoked ACL and empty evidence; no leaked snippet or unsupported answer.
+
+### 06. Approval and checkpoint resume
+
+![microsoft-foundry-agents: Approval and checkpoint resume](docs/graphics/microsoft-azure/06-approval-and-checkpoint-resume.svg)
+
+**Concept and step-by-step workflow:** Persist exact operation and parameters before interrupt; review payload, recheck current scope and revision, resume once. Reconcile uncertain external completion rather than repeat.
+
+**Diagram reading guide:** Action proposal → Policy; Policy → LangGraph interrupt; LangGraph interrupt → Bound reviewer decision; Bound reviewer decision → Resume and reconcile. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Reuse Gateway and interrupt() contract; bind approval digest and provider correlation to durable thread, add replay protection for deployed adapter.
+
+**Expected outputs, failure handling and validation:** Restart during approval and timeout after dispatch; no stale approval or duplicate mutation.
+
+### 07. Seven-layer memory governance
+
+![microsoft-foundry-agents: Seven-layer memory governance](docs/graphics/microsoft-azure/07-seven-layer-memory-governance.svg)
+
+**Concept and step-by-step workflow:** Select relevant memory categories according to task and scope; check source, validity and retention before supplying context. Distinguish recalled facts from authority.
+
+**Diagram reading guide:** Context builder → Task and conversation; Context builder → Episodic and semantic; Context builder → Procedural and other layers; Task and conversation → Scoped evidence; Episodic and semantic → Scoped evidence; Procedural and other layers → Scoped evidence. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Reuse seven-layer abstraction; evaluate Foundry memory integration seam without claiming one-to-one service mapping; maintain app-level data policy.
+
+**Expected outputs, failure handling and validation:** Test stale record, injected instructions and deletion; no cross-user recall.
+
+### 08. Hosted observability and evaluation
+
+![microsoft-foundry-agents: Hosted observability and evaluation](docs/graphics/microsoft-azure/08-hosted-observability-and-evaluation.svg)
+
+**Concept and step-by-step workflow:** Correlate request, graph step and tool spans; record latency, retries, citations and denied effects. Evaluate scripted goals independently from operational metrics.
+
+**Diagram reading guide:** Invocation trace → Tool span; Invocation trace → Policy span; Tool span → Evaluation; Policy span → Evaluation; Evaluation → Release decision. Arrows represent proposed dependencies or processing sequence; branching alternatives and synchronization are described in the workflow above.
+
+**How to adapt the current repository:** Use existing OTel/Application Insights seam with redaction and trace IDs; add golden task fixtures and staging deployment checks.
+
+**Expected outputs, failure handling and validation:** Measure goal coverage, groundedness and authorization refusal; no cloud SLO or production benchmark asserted.
+
+Microsoft references: [Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/overview) · [Foundry Toolbox](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/tool-catalog) · [Work IQ MCP](https://learn.microsoft.com/microsoft-365/copilot/extensibility/work-iq/mcp/overview) · [Azure AI Search security filtering](https://learn.microsoft.com/azure/search/search-security-trimming-for-azure-search).
